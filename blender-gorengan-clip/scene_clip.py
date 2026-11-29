@@ -254,12 +254,15 @@ for arm, base, up in ((armL, 1.1, 2.1), (armR, -1.1, -2.1)):
     arm.keyframe_insert(data_path="rotation_euler", frame=122)
     arm.rotation_euler = (0, 0, base)
     arm.keyframe_insert(data_path="rotation_euler", frame=165)
-# mouth opens wide on the flinch
-mouth.scale = (1, 1, 1)
+# mouth opens wide on the flinch — keyframes must be ABSOLUTE (base scale is
+# (0.09,0.05,0.06)); setting scale=(1,1,1) would blow the mouth up to a
+# 2-unit black ball covering the whole head (bug found in v1 render)
+MOUTH_BASE = (0.09, 0.05, 0.06)
+mouth.scale = MOUTH_BASE
 mouth.keyframe_insert(data_path="scale", frame=1)
-mouth.scale = (1.7, 1.7, 1.7)
+mouth.scale = (MOUTH_BASE[0] * 1.7, MOUTH_BASE[1] * 1.7, MOUTH_BASE[2] * 1.7)
 mouth.keyframe_insert(data_path="scale", frame=122)
-mouth.scale = (1, 1, 1)
+mouth.scale = MOUTH_BASE
 mouth.keyframe_insert(data_path="scale", frame=165)
 # little hop
 root.location = (0, 0, 0)
