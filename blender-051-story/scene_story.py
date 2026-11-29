@@ -698,13 +698,42 @@ def aim_cam(loc, target):
     aim = Vector(target) - Vector(loc)
     return aim.to_track_quat("-Z", "Y").to_euler()
 
+def action_fcurves(obj):
+    """F-Curves of obj's action, Blender-version-proof. Up to 4.3 actions
+    expose .fcurves directly; 4.4+ layered Actions keep them in
+    layer -> strip -> channelbag(slot). (GH runners now install Blender 5.0.1,
+    where action.fcurves does not exist and channelbag() needs the slot.)"""
+    anim = obj.animation_data
+    if anim is None or anim.action is None:
+        return []
+    action = anim.action
+    if hasattr(action, "fcurves"):
+        try:
+            return list(action.fcurves)
+        except Exception:
+            pass
+    fcs = []
+    slot = getattr(anim, "action_slot", None)
+    for layer in getattr(action, "layers", []):
+        for strip in getattr(layer, "strips", []):
+            cb = getattr(strip, "channelbag", None)
+            if cb is None:
+                continue
+            try:
+                bag = cb(slot) if callable(cb) else cb
+            except Exception:
+                continue
+            if bag is not None:
+                fcs.extend(bag.fcurves)
+    return fcs
+
 def cam_key(frame, loc, target, interp):
     cam.location = loc
     cam.rotation_euler = aim_cam(loc, target)
     cam.keyframe_insert(data_path="location", frame=frame)
     cam.keyframe_insert(data_path="rotation_euler", frame=frame)
     # interpolation of the segment STARTING at this key
-    for fc in cam.animation_data.action.fcurves:
+    for fc in action_fcurves(cam):
         if fc.data_path in ("location", "rotation_euler"):
             for kp in fc.keyframe_points:
                 if kp.co.x == frame:
