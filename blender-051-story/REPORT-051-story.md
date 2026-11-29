@@ -1,11 +1,10 @@
 # REPORT — 051 STORYTELLING, full Blender build (in progress)
 
-**Status (29 Nov 2026 ~17:25 WIB): VO FIXED, render-ready, render NOT launched yet.**
-The parent's 17:20 WIB urgent fix is done: final VO is **59.02s** (≤59.23s),
-timings.json covers frames 1–1777, scene_story.py is written and syntax-checked.
-Next steps from the original build order: storyboard stills (verify with own
-eyes) → workflow `.github/workflows/blender-051-story.yml` → 20-chunk render
-→ stitch → QC.
+**Status (29 Nov 2026 ~10:45 WIB): STILLS VERIFIED, RENDER LAUNCHED (run 46253701869).**
+Storyboard stills verified with own eyes (3 fix rounds, §8); workflow
+`.github/workflows/blender-051-story.yml` pushed (commit 64c1cda) and
+triggered 10:43 WIB, 20 chunks, 1080x1920. Watching detached
+(`render-watch.log`). Stitch + QC still to do when the run completes.
 
 ## 1. Story script (FINAL, 140 words, Gemini PASS round 8)
 
@@ -170,3 +169,95 @@ between) from them.
   (v4 c01 trimmed at 4.86s, inside the 0.64s pause after the prompt).
 - Render cost is still an estimate (75–92 s/frame at 1080p from the headless
   check; 1777 frames ÷ 20 chunks ≈ 2 h wall). Not yet measured for THIS scene.
+
+## 8. Storyboard stills verification (29 Nov 2026 ~10:27–10:42 WIB)
+
+Stills rendered locally at 540x960 (Blender 4.0.2, ~13–18 s/frame incl. scene
+build), viewed with own eyes. Character vs character-ref.jpg: round smooth
+white head, big round black glasses + dot eyes, small "o" mouth, yellow
+ROUNDED body, blue chest pocket, thick dark-grey capsule arms/legs — MATCH
+in every nerd shot (f280/f700/f1600 clearest). Stills sheet: `stills-sheet.jpg`
+(3x3: f85, f280, f500, f700, f880, f1050, f1094, f1320, f1600).
+
+Round 1 (8 stills) — 3 FAILs, fixed in scene_story.py:
+- **S3 f500 FAIL**: turbinates at the frame edges, half-cropped; white air
+  puffs read as random dots; tunnel mostly empty. Fix: turbinates pulled in
+  x ±1.9 → ±1.3 (vessels ±1.55 → ±1.05), puffs 6 → 4, smaller (0.13),
+  camera target to the turbinates.
+- **S4a f700 FAIL (mechanism)**: down arrows out of frame (only cone tips at
+  the top edge); slim sponges at the frame corners. Fix: arrows z 4.2 → 3.6,
+  camera pulled back (y 3.5 → 6.5), sponges inward.
+- **S4b f880 FAIL**: legs dominate the foreground (foot-end camera), up arrows
+  out of frame (pink bars at top), sponges out of frame, face unreadable.
+  Fix: 3/4 side camera (see round 3).
+- **S5 f1094 FAIL (framing)**: camera too close — blobs cut off at both edges,
+  dark holes invisible, "!" cut at top. Fix: camera pulled back.
+- **S6 f1320 FAIL — nerd INVISIBLE.** Probe (bpy, f1320) found the root cause:
+  `place_lying(nerd6, s6a)` was the only location/scale key, so the root
+  interpolated toward the park key at s6b+1 for the WHOLE shot — at f1320
+  root = (-1.5, 2.85, -0.03), scale 0.5: sliding under the bed, shrinking.
+  Fix: location+scale hold keys at s6b (NOT place_lying — it would also key
+  rotation (90,0,0) and clobber the roll-end (90,180,0)). Same drift class
+  checked on all other nerds/props: nerd1/2/7 hold ✓, nerd4a/4b scale keys ✓.
+- **Stray props**: unparked plug ball visible in shots 1/2/7; breath puffs
+  sat by the pillow all video. Fix: plug parked outside S6 + moved beside
+  the head (x ±0.9, y -1.5, z 1.3); puffs parked until their moment.
+- **Mouth too big**: "o" read as a large black oval at 1.7x open.
+  Fix: MOUTH_BASE (0.09,0.05,0.07) → (0.06,0.04,0.05).
+- S1 f85 WEAK PASS (face foreshortened from above, "?" + bed + nerd read);
+  S2 f280 PASS (pinch arm reads as a floating tube — minor, kept);
+  S7 f1600 PASS.
+
+Round 2 (re-render 8 stills) — 2 FAILs left:
+- **S4b f880 FAIL**: side camera put the 3 up arrows on the view axis (only 1
+  visible, lined up behind each other), near sponge loomed in the foreground
+  and occluded the nerd, nose tunnel showed as floating shelves in the
+  background. Fix: 3/4 camera (GX+5.5, 8.5, 3.0), swell sponges moved to the
+  bed ends (GX, 2.6 / 6.4, 1.3) so none sits between camera and nerd.
+- **S5 f1050 FAIL**: dark nostril holes INVISIBLE — buried inside the wall box
+  (wall spans y -2.5..-1.5, holes were at y=-1.7). Blobs read as balls on a
+  blank wall. Fix: holes y → -1.45 (front face -1.35, proud of the wall),
+  blobs y → -1.35, ring y → -1.3.
+- S1/S2/S3/S4a/S6/S7 all PASS in round 2 (S3 turbinates now in frame with
+  vessels; S4a 3 down arrows + sponges + nerd all read; S6 nerd visible
+  mid-roll with plug; S7 small "o" mouth, no strays).
+
+Round 3 (re-render f880, f1050, f1094):
+- **S4b f880 PASS**: all 3 up arrows visible, nerd lying readable (head +
+  glasses, yellow body + pocket, legs), sponges at the bed ends, clean
+  background. Minor: sponges half out of frame at the left/right edges.
+- **S5 f1050 PASS**: dark ring visible around the shrunken blob (open
+  nostril), swollen blob covers its hole (blocked) — the swap reads.
+- **S5 f1094 PASS after 2 tweaks**: "!" fully in frame, gold ring around the
+  swapping blob; ring was cropped at the right edge → camera pulled back
+  (8.0/7.0 → 9.0/8.0) then ring shrunk (major 1.05 → 0.85). Final f1094:
+  ring fully in frame.
+- f1050 re-rendered once more with the final S5 camera for the sheet.
+
+Final stills verdicts (all 7 shots):
+
+| Shot | Frame | Verdict | Notes |
+|---|---|---|---|
+| 1 hook asleep | 85 | PASS (weak) | "?" big + clear; face foreshortened from above, mouth hidden |
+| 2 panic | 280 | PASS | Face/body match ref; pinch arm reads as floating tube (minor) |
+| 3 turbinates | 500 | PASS | Ridges + red vessels in frame; slightly cropped at edges (minor) |
+| 4a gravity standing | 700 | PASS | 3 down arrows + slim sponges + nerd all read |
+| 4b gravity lying | 880 | PASS | 3 up arrows + nerd + sponges; sponges half out of frame (minor) |
+| 5 cycle swap | 1050/1094 | PASS | Holes visible, asymmetry reads, "!" + full gold ring |
+| 6 rollover | 1320 | PASS | Nerd visible mid-roll, plug visible; limbs stick up mid-roll (minor) |
+| 7 payoff + CTA | 1600 | PASS | Small "o" mouth, laugh pose, no stray props |
+
+## 9. Render (GitHub Actions, run 46253701869)
+
+- Workflow: `.github/workflows/blender-051-story.yml` (commit 64c1cda, pushed
+  29 Nov ~10:42 WIB). 20 parallel chunks, 1080x1920, 30 fps, 1777 frames,
+  Eevee headless (apt Blender + EGL/Mesa/xvfb, same proven install as the
+  gorengan clip). Each chunk FAILS LOUDLY (exit 1) on 0 frames or fewer than
+  expected — Blender exits 0 even when the script raises. Chunk timeout
+  360 min (1080p est. ~50–76 s/frame × ~89 frames ≈ 75–115 min/chunk).
+  Stitch job verifies all 1777 frames, then ffmpeg + voiceover.mp3 (VO v4)
+  → final-blender-051-story.mp4 (artifact, 7 days).
+- Triggered 29 Nov 10:43 WIB: `gh workflow run blender-051-story.yml
+  --ref main -f chunks=20` → run 46253701869, in_progress.
+- Watcher: `watch-render.sh` (detached, polls every 5 min → render-watch.log).
+- Per-chunk timings + QC to be added here when the run completes.
