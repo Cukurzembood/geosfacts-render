@@ -20,7 +20,12 @@ ver = bpy.app.version
 print(f"BLENDER_TEST: Blender {ver[0]}.{ver[1]}.{ver[2]}")
 
 # ---- render settings ----
-scene.render.engine = "BLENDER_EEVEE_NEXT" if ver >= (4, 2) else "BLENDER_EEVEE"
+# Eevee engine name changed across versions: 4.2-4.x = BLENDER_EEVEE_NEXT,
+# 3.x and 5.x = BLENDER_EEVEE. Try NEXT first, fall back.
+try:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+except Exception:
+    scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x = 1080
 scene.render.resolution_y = 1920
 scene.render.resolution_percentage = 100
