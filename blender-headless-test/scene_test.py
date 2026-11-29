@@ -167,9 +167,13 @@ fill.data.size = 4.0
 fill.rotation_euler = (math.radians(60), 0, math.radians(-30))
 
 # ---- camera: 9:16, low angle looking slightly up at nerd + sky ----
+# Aim with to_track_quat (robust: rotation_euler signs are easy to get wrong —
+# run 4's camera faced +Y, away from the whole scene, and rendered empty sky).
+from mathutils import Vector
 bpy.ops.object.camera_add(location=(0, 5.2, 1.6))
 cam = bpy.context.active_object
-cam.rotation_euler = (math.radians(82), 0, 0)  # mostly level, slight up-tilt
+aim = Vector((0, 0, 2.2)) - cam.location
+cam.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
 scene.camera = cam
 cam.data.lens = 32
 
