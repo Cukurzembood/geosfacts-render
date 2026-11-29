@@ -1,0 +1,52 @@
+{
+  "c01": {
+    "start_trim": 4.86,
+    "end_cut": 23.1,
+    "clean_dur": 18.24,
+    "first_words": [
+      " speak",
+      " in",
+      " an",
+      " energetic",
+      " promotional",
+      " tone,"
+    ],
+    "last_words": [
+      " vessels",
+      " that",
+      " warm",
+      " and",
+      " filter",
+      " air."
+    ]
+  },
+  "c02": {
+    "start_trim": 0.0,
+    "end_cut": 34.44,
+    "clean_dur": 34.44,
+    "first_words": [
+      " Standing",
+      " up,",
+      " gravity",
+      " helps",
+      " blood",
+      " drain"
+    ],
+    "last_words": [
+      " watch",
+      " why",
+      " you",
+      " cannot",
+      " tickle",
+      " yourself."
+    ]
+  },
+  "final": {
+    "natural_dur": null,
+    "final_dur_0.9x": 59.02,
+    "whisper_words": 137,
+    "script_words": 139,
+    "peak": 0.945,
+    "tail_rms": 0.0322
+  }
+}

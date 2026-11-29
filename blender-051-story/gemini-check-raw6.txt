@@ -1,0 +1,6 @@
+VERDICT: FIX
+
+Findings:
+1. Sentence 4: "Standing up, gravity helps blood drain down and they stay slim, but lying flat the blood flows back up and they swell like sponges soaking up water."
+   * Error: The congestion isn't caused by blood "flowing back up" to the nose when lying down, but by increased blood pressure and venous pooling in the head/nasal tissues due to the change in hydrostatic pressure.
+   * Replacement: "Standing up, gravity drains blood, but lying flat increases pressure in the head, causing them to swell like sponges soaking up water."

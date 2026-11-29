@@ -1,0 +1,4 @@
+file 'sil_lead.wav'
+file 'c01.wav'
+file 'sil_gap.wav'
+file 'c02.wav'

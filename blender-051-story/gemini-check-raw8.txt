@@ -1,0 +1,3 @@
+VERDICT: PASS
+
+Findings: None. The script accurately describes the "nasal cycle" and the physiological function of the turbinates. The CTA is generic, and the flow is natural for a short-form video.

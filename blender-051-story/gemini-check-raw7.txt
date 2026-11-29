@@ -1,0 +1,10 @@
+VERDICT: FIX
+
+Findings:
+1. Sentence 4: "Standing up, gravity helps blood drain down and they stay slim, but lying flat the pressure builds and they fill and swell like sponges soaking up water."
+   - Wrong: Nasal congestion isn't caused by blood pressure "building up" in a mechanical way; it is primarily caused by gravity increasing blood flow to the head and the absence of a sympathetic nervous system response that would otherwise constrict the vessels.
+   - Replacement: "Standing up, gravity helps blood drain, but lying flat increases blood flow to the area, causing them to swell like sponges soaking up water."
+
+2. Sentence 5: "The twist, his nostrils take turns, one swelling up while the other stays open, then they swap every few hours."
+   - Wrong: It is not the *nostrils* that take turns swelling; it is the *turbinates* (nasal cycle). The nostrils are just the openings.
+   - Replacement: "The twist, your nasal passages take turns, one side swelling while the other stays open, then they swap every few hours."

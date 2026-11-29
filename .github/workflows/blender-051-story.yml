@@ -1,0 +1,129 @@
+# Blender 051 STORYTELLING (full 60 s story) — headless Eevee, 1080x1920.
+# 1777 frames @30fps (59.23 s), 20 parallel chunks, VO v4 (59.02 s) stitched
+# locally after the render (audio is NOT rendered by Blender).
+# Pattern: prepare -> 20 x render-chunk -> stitch (ffmpeg + voiceover.mp3).
+# Repo is PUBLIC, so Actions minutes are free; the cost is wall time
+# (~50-76 s/frame at 1080p, ~89 frames/chunk => ~75-115 min/chunk).
+# Blender exits 0 even when the script raises — every chunk FAILS LOUDLY
+# if it renders 0 frames or fewer than expected.
+
+name: Blender 051 storytelling (60s story)
+
+on:
+  workflow_dispatch:
+    inputs:
+      chunks:
+        description: 'Number of parallel render jobs (runners)'
+        required: true
+        default: '20'
+        type: string
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.chunks.outputs.matrix }}
+    steps:
+      - id: chunks
+        run: |
+          MATRIX=$(python3 -c "
+          import json
+          total = 1777
+          n = int('${{ inputs.chunks }}')
+          size = total // n
+          chunks = []
+          for i in range(n):
+              s = i * size + 1
+              e = (i + 1) * size if i < n - 1 else total
+              chunks.append({'chunk': i, 'start': s, 'end': e})
+          print(json.dumps({'include': chunks}))
+          ")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+  render-chunk:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner specs
+        run: |
+          nproc; free -h; lsb_release -d
+
+      - name: Install Blender (apt) + headless GL deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender libegl1 libgl1 libgl1-mesa-dri xvfb
+          blender --version
+
+      - name: Render frames ${{ matrix.start }}-${{ matrix.end }} (headless, Eevee, 1080x1920)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -o pipefail
+          cd blender-051-story
+          time xvfb-run -a blender -b --python scene_story.py -- \
+            --start ${{ matrix.start }} --end ${{ matrix.end }} \
+            --total 1777 --timings timings.json --res 1080x1920 2>&1 | tee render-chunk-${{ matrix.chunk }}.log
+          # Blender exits 0 even when the script raises — verify frame count.
+          EXPECTED=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
+          COUNT=$(ls out/frame_*.png 2>/dev/null | wc -l)
+          echo "BLENDER_051_STORY: chunk ${{ matrix.chunk }} rendered $COUNT / $EXPECTED frames"
+          test "$COUNT" -gt 0 || { echo "BLENDER_051_STORY: CHUNK RENDERED 0 FRAMES"; exit 1; }
+          test "$COUNT" -eq "$EXPECTED" || { echo "BLENDER_051_STORY: MISSING FRAMES"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-051-story-chunk-${{ matrix.chunk }}
+          path: |
+            blender-051-story/out/*.png
+            blender-051-story/render-chunk-${{ matrix.chunk }}.log
+          retention-days: 1
+
+  stitch:
+    needs: render-chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-051-story-chunk-*
+          path: frames/
+          merge-multiple: true
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Verify 1777 frames + stitch to MP4 (with VO v4)
+        run: |
+          # download-artifact merge-multiple preserves each artifact's
+          # internal path, so frames land as frames/out/frame_XXXX.png
+          # (NOT frames/frame_XXXX.png) — the gorengan v1 stitch failed on this.
+          ls frames/out/ | head -3
+          python3 - <<'EOF'
+          import os, sys
+          missing = [f for f in range(1, 1778)
+                     if not os.path.exists(f"frames/out/frame_{f:04d}.png")]
+          if missing:
+              print(f"BLENDER_051_STORY: MISSING {len(missing)} frames, first: {missing[:10]}")
+              sys.exit(1)
+          print("BLENDER_051_STORY: all 1777 frames present")
+          EOF
+          ffmpeg -y -v error -framerate 30 -i frames/out/frame_%04d.png \
+            -i blender-051-story/voiceover.mp3 \
+            -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -crf 18 \
+            -c:a aac -b:a 160k -shortest -movflags +faststart \
+            final-blender-051-story.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -show_entries format=duration,size -of default=noprint_wrappers=1 final-blender-051-story.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video-blender-051-story
+          path: final-blender-051-story.mp4
+          retention-days: 7

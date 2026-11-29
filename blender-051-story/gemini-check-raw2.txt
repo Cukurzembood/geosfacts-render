@@ -1,0 +1,10 @@
+VERDICT: FIX
+
+Findings:
+1. Sentence 4: "Standing up, gravity helps blood drain down and they stay slim, but lying flat the blood flows back up and they swell like sponges soaking up water."
+   - **What is wrong:** Turbinates do not typically swell significantly *just* because you lie down; the cycle is autonomic (nasal cycle). While gravity affects congestion, implying they "stay slim" specifically due to standing while lying flat causes them to "swell like sponges" is misleading regarding the nasal cycle.
+   - **Replacement:** Standing up helps gravity drain excess blood, but lying down can increase blood flow to these tissues, intensifying the natural nasal cycle.
+
+2. Sentence 6: "So he rolls over, and the blockage rolls with him, the open side clogs and the clogged one clears, like his nose is picking a favorite."
+   - **What is wrong:** The blockage does not "roll" with the person; the nasal cycle occurs independently of body position, though gravity can shift the sensation of congestion.
+   - **Replacement:** So he rolls over, and as gravity shifts, the open side may clog while the other clears, highlighting the alternating nasal cycle.

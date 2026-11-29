@@ -1,0 +1,11 @@
+VERDICT: FIX
+
+Findings:
+
+1. Sentence 4: "Standing up, gravity helps blood drain down and they stay slim, but lying flat the pressure builds and they fill and swell like sponges soaking up water."
+   - What is wrong: The swelling is not caused by "pressure building" in a physical sense, but by vasodilation of the blood vessels due to increased blood flow and reduced autonomic tone when reclined. 
+   - Replacement wording: "Standing up, gravity helps blood drain, but lying flat, increased blood flow makes them swell like sponges soaking up water."
+
+2. Sentence 7: The CTA mentions "watch why you can not tickle yourself," which acts as a channel-specific reference to a specific video on a channel, rather than a generic CTA as requested.
+   - What is wrong: The CTA refers to specific content rather than a generic prompt.
+   - Replacement wording: "Subscribe for more science facts, then tell us what we should cover next!"

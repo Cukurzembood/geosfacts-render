@@ -1,0 +1,10 @@
+VERDICT: FIX
+
+Findings:
+1. Sentence 4: "Standing up, gravity helps blood drain down and they stay slim, but lying flat the blood flows back up and they swell like sponges soaking up water."
+   * Error: The congestion isn't caused by blood flowing "up" (as if against gravity), but rather by increased blood pressure and venous congestion in the head due to the horizontal position.
+   * Replacement: "Standing up, gravity helps blood drain and they stay slim, but lying flat increases blood flow to the head, making them swell like water-soaked sponges."
+
+2. Sentence 7: "He laughs, breathes easy, and drifts off wondering what else it hides. Does your nose do this too? Tell us below, then watch why you can not tickle yourself."
+   * Error: The CTA refers to a specific video ("why you can not tickle yourself"), which may not exist or be linked on the creator's channel, and the prompt requires the CTA to be generic.
+   * Replacement: "He laughs, breathes easy, and drifts off wondering what else it hides. Does your nose do this too? Tell us below, then subscribe for more science facts."

@@ -1,0 +1,6 @@
+VERDICT: FIX
+
+Findings:
+1. Sentence 1: "Two in the morning, the nerd wakes up breathing through one nostril, the other sealed shut." - Misleading wording; the nasal cycle occurs throughout the day, not just while waking up. Replacement: "Lying in bed, the nerd breathes through one nostril while the other feels sealed shut."
+2. Sentence 4: "Standing up, gravity helps blood drain down and they stay slim, but lying flat the blood flows back up and they swell like sponges soaking up water." - Factual error; the congestion is caused by autonomic nervous system regulation (the nasal cycle), not merely gravity-driven blood pooling. Replacement: "While standing, the cycle is less noticeable, but lying down increases congestion as the autonomic nervous system shifts blood flow."
+3. Sentence 6: "So he rolls over, and the blockage rolls with him, the open side clogs and the clogged one clears, like his nose is picking a favorite." - Misleading wording; rolling over does not cause the nostrils to swap; the cycle happens regardless of position. Replacement: "He rolls over, and as the nasal cycle progresses, the open side clogs and the clogged one clears."

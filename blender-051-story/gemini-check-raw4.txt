@@ -1,0 +1,15 @@
+VERDICT: FIX
+
+Findings:
+
+1. Sentence 4: "Standing up, gravity helps blood drain down and they stay slim, but lying flat the blood flows back up and they swell like soaking sponges."
+   *   **What is wrong:** While turbinates do swell when lying down, they don't function like "soaking sponges" in the context of fluid volume; the congestion is caused by increased blood flow and vasodilation, not fluid absorption.
+   *   **Replacement:** "Standing up, gravity helps blood drain, but lying down causes more blood to pool, making the tissue swell."
+
+2. Sentence 5: "Then the twist, his nostrils take turns, one swelling up while the other stays open, then they swap every few hours."
+   *   **What is wrong:** The phenomenon is known as the "nasal cycle," but it typically occurs on a rhythm of every 30 minutes to a few hours, and claiming it happens "every few hours" is slightly imprecise and could be misleading regarding the standard physiological timeframe.
+   *   **Replacement:** "Then the twist: your nostrils take turns, one swelling while the other stays open, swapping every few hours." (Changed for flow/clarity). 
+
+3. CTA (Sentence 7): "Does your nose do this too? Tell us below, then watch why you can not tickle yourself."
+   *   **What is wrong:** The CTA references "watch why you can not tickle yourself" without providing a clear directive or link, which is common in Shorts, but "watch" usually implies a specific channel recommendation or link. The instruction asks for a generic CTA.
+   *   **Replacement:** "Tell us in the comments, then check out our other videos for more science."
