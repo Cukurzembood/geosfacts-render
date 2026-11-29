@@ -115,10 +115,13 @@ jobs:
               sys.exit(1)
           print("BLENDER_051_STORY: all 1777 frames present")
           EOF
+          # NO -shortest: the VO (59.018 s) is shorter than the video (59.23 s);
+          # -shortest cut the last 7 frames (1770 instead of 1777). Without it
+          # ffmpeg pads the audio with silence to the full video length.
           ffmpeg -y -v error -framerate 30 -i frames/out/frame_%04d.png \
             -i blender-051-story/voiceover.mp3 \
             -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -crf 18 \
-            -c:a aac -b:a 160k -shortest -movflags +faststart \
+            -c:a aac -b:a 160k -movflags +faststart \
             final-blender-051-story.mp4
           ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -show_entries format=duration,size -of default=noprint_wrappers=1 final-blender-051-story.mp4
 

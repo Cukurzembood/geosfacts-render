@@ -1,6 +1,14 @@
 # REPORT — 051 STORYTELLING, full Blender build (in progress)
 
-**Status (29 Nov 2026 ~10:45 WIB): STILLS VERIFIED, RENDER LAUNCHED (run 46253701869).**
+**Status (29 Nov 2026 ~21:50 WIB): DONE + QC'D. Final MP4:
+`blender-051-story/final-blender-051-story.mp4` — 1080x1920, 30fps,
+1777/1777 frames, 59.23 s, VO v4 present, 0 black frames (see §10).**
+Run 1 failed on a Blender 5.0 API change (fixed, §9); run 2 rendered all
+20 chunks + stitch (3h19m wall). Two post-render defects were found in the
+GH MP4 and fixed by a local re-stitch (§10): `-shortest` had cut the last
+7 frames, and frame 798 had a 1-frame giant-cone flash (up arrows popped
+one frame before the camera cut). The delivered MP4 is the corrected
+local re-stitch, verified frame by frame.
 Storyboard stills verified with own eyes (3 fix rounds, §8); workflow
 `.github/workflows/blender-051-story.yml` pushed (commit 64c1cda) and
 triggered 10:43 WIB, 20 chunks, 1080x1920. Watching detached
@@ -283,6 +291,75 @@ Final stills verdicts (all 7 shots):
   ~2.4 h/chunk, inside the 360-min timeout. `taa_render_samples` = 32 is
   confirmed settable on 5.0.1 (default 64), so the slowness is not samples.
 
-### Run 2 (46254813862) — launched 10:57 WIB, in progress
-- Same 20 chunks, fixed script (commit eab8cf9). Per-chunk timings + QC to
-  be added here when it completes.
+### Run 2 (46254813862) — launched 10:57 WIB, COMPLETED SUCCESS 14:16 WIB
+- Same 20 chunks, fixed script (commit eab8cf9). All 20 chunks success,
+  0 failed; stitch job success. Wall time 199 min (10:57:20 → ~14:16Z).
+- Per-chunk job time (incl. ~2 min apt install + artifact upload):
+  0: 161.8 | 1: 129.1 | 2: 121.2 | 3: 101.2 | 4: 170.2 | 5: 129.9 |
+  6: 110.5 | 7: 103.1 | 8: 137.2 | 9: 73.6 | 10: 95.9 | 11: 81.8 |
+  12: 139.8 | 13: 87.9 | 14: 160.3 | 15: 118.5 | 16: 162.8 | 17: 95.7 |
+  18: 100.7 | 19: 196.8 min. Slowest chunk 19 (105 frames, shot 7 end,
+  ~110 s/frame); fastest chunk 9 (88 frames, ~50 s/frame — log line:
+  "DONE frames 793-880 total 4375.0s"). Runner speed varies ~2x.
+- GH stitch verified 1777/1777 PNGs, encoded with VO → artifact
+  `final-video-blender-051-story` (11,372,740 bytes, md5
+  3004d3fd8537898db1a983dd41e7ecb0), downloaded to `final/`.
+
+## 10. Post-render defects found in the GH MP4 + local re-stitch (29 Nov 14:17–14:50 WIB)
+
+### Defect A — GH MP4 had 1770 frames, not 1777
+- ffprobe on the GH MP4: 1770 video frames, 59.00 s. Root cause: the
+  stitch command used `-shortest`, and the VO (59.018 s) is shorter than
+  the video (59.23 s), so ffmpeg cut the last 7 frames (0.23 s of held
+  final pose). Workflow fixed (removed `-shortest`, comment added) so a
+  future run pads the audio with silence instead.
+- Fix: downloaded all 20 frame artifacts (~3.5 GB, `frames-dl/`; chunk 16
+  failed once with a truncated zip, chunk 17 once with a proxy refusal —
+  both re-downloaded clean on retry), assembled 1777/1777 PNGs
+  (contiguous 1–1777, verified by script), re-stitched locally WITHOUT
+  `-shortest` → `final-blender-051-story.mp4`, md5
+  750b1b419644a906bab32847d12041b7, 11,376,280 bytes.
+
+### Defect B — frame 798: 1-frame giant-cone flash at the 4a→4b cut
+- QC frame at shot-4 midpoint (f798) showed a giant pink cone filling the
+  right half of the frame: the 3 up arrows + swell sponges popped to full
+  scale at mid4 (798) while the 4a camera was still active for that frame
+  (camera cuts at 799). f797 (clean 4a) and f799 (clean 4b) confirmed the
+  glitch is exactly 1 frame. No other boundary pop has this bug (audited:
+  all other pops/parks land on the camera-cut frame).
+- Fix (scene_story.py, committed): up-arrow + swell-sponge pop keys moved
+  from mid4 to mid4+1. Frame 798 re-rendered locally on Blender 5.0.1
+  (the GH version, 263.1 s @1080p) and swapped into the re-stitch; the
+  fixed frame was viewed — clean 4a view, identical to f797, no cone.
+- The fixed f798 matches the GH frames' look (same 5.0.1, same scene).
+
+### QC table — corrected final MP4 (viewed with own eyes)
+| check | result |
+|---|---|
+| ffprobe frames | **1777/1777**, 1080x1920, 30fps, 59.2333 s |
+| audio | AAC, 59.018 s VO + 0.21 s padded silence; silencedetect 0 segments ≥0.5 s @ -50 dB; volumedetect mean -17.7 dB, max -0.4 dB; loudnorm input_i -17.45 LUFS, input_tp +1.66 dBTP |
+| black frames | **0** (blackdetect d=0.1) |
+| shot 1 f84 | PASS — "?" big, nerd in bed, glasses ("weak face angle" as in stills) |
+| shot 2 f283 | PASS — nerd sitting, glasses + "o" mouth, yellow body + blue pocket |
+| shot 3 f507 / f537 (+1 s) | PASS — turbinates + vessels + air puffs; puffs MOVED between the pair |
+| shot 4 f797 / f798 fixed / f799 / f828 (+1 s) | PASS — 4a down arrows + standing nerd; fixed f798 clean; 4b 3 up arrows + lying nerd + end sponges |
+| shot 5 f1094 / f1124 (+1 s) | PASS — "!" + gold ring; pair shows the SWAP (left blob swells, right blob shrinks, dark hole ring appears) |
+| shot 6 f1319 / f1349 (+1 s) | PASS — roll mid-motion; limbs/body moved between the pair |
+| shot 7 f1604 | PASS — nerd sitting, laugh pose, glasses + "o" mouth |
+| motion pairs | 4/4 mechanism pairs show real movement (shots 3, 4, 5, 6) |
+- QC frames sheet: `qc-sheet.jpg` (3x4, 11 frames from the final MP4).
+  QC script: `qc-051-story.sh` (ffprobe + silence + loudnorm + black +
+  shot frames + motion pairs).
+- Raw GH MP4 kept at `final/final-blender-051-story.mp4` (1770 frames,
+  for reference); the DELIVERABLE is `final-blender-051-story.mp4`.
+
+### Honest gaps (seen, not fixed — all minor)
+- Shot 1: face foreshortened from the foot-end camera (same as stills).
+- Shot 2: pinch arm reads as a floating tube at this angle (same as stills).
+- Shot 3: turbinates slightly edge-cropped (same as stills).
+- Shot 4b: sponges half out of frame at the bed ends (same as stills).
+- Shot 6: limbs stick up mid-roll (same as stills).
+- Audio true peak +1.66 dBTP (VO itself, peak 0.945 sample) — slightly hot
+  inter-sample peaks; no clipping heard in the VO check, left as-is.
+- The up-arrow shaft passes through the lying nerd's head in 4b (f828) —
+  reads as pressure rising from him; left as-is.
