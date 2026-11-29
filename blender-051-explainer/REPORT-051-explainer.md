@@ -191,15 +191,20 @@ FAILs, fixes, round 3 in progress:
 | 6 rollover | 1200/1330 | PASS | Roll reads; 6b nose swap correct |
 | 7 payoff + CTA | 1580/1760 | PASS | Sitting, "+ FOLLOW" fits, frame filled |
 
-## 5. Render (GitHub Actions — NOT launched yet)
+## 5. Render (GitHub Actions — LAUNCHED)
 
 - Workflow: `.github/workflows/blender-051-explainer.yml` (20 parallel
   chunks, 1080x1920, 30 fps, 1777 frames, Eevee headless, fail loudly on
   0-frame chunks, stitch WITHOUT `-shortest` — the story build's `-shortest`
   cut the last 7 frames, 1770 not 1777).
+- **Run 46283909692, launched 29 Nov 2026 16:25 WIB**
+  (`gh workflow run blender-051-explainer.yml --ref main -f chunks=20`,
+  commit 1a00546). Status at launch: queued.
+- Watcher: `watch-render.sh` (detached, polls every 5 min →
+  `render-watch.log`).
 - Story render reference: run 2 took 199 min wall (10:57–14:16 WIB);
   per-chunk 73.6–196.8 min. Expect ~3–3.5 h for this build.
-- (per-chunk timings + run id to be added when launched)
+- (per-chunk timings + run outcome to be added when the run completes)
 
 ## 6. QC (to be done on the final MP4 per the zero-defect gate)
 
