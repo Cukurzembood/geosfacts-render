@@ -27,6 +27,7 @@ jobs:
           cd blender-headless-test
           time blender -b --python scene_test.py 2>&1 | tee render.log
           ls -la out/
+          test -n "$(ls out/*.png 2>/dev/null)" || { echo "BLENDER_TEST: NO FRAMES RENDERED"; exit 1; }
 
       - name: Upload frames
         uses: actions/upload-artifact@v4

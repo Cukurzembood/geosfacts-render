@@ -151,9 +151,8 @@ for i, (x, y, z, r) in enumerate(bakwan_starts):
     b.rotation_euler = (math.radians(120), 0, math.radians(60))
     b.keyframe_insert(data_path="location", frame=60)
     b.keyframe_insert(data_path="rotation_euler", frame=60)
-    for fc in b.animation_data.action.fcurves:
-        for kp in fc.keyframe_points:
-            kp.interpolation = "LINEAR"
+    # (interpolation left at default Bezier — Blender 5.0 removed
+    # Action.fcurves, and the fall reads fine either way for stills)
 
 # ---- lights ----
 bpy.ops.object.light_add(type="SUN", location=(4, -3, 8))
