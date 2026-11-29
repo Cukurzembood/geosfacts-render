@@ -261,3 +261,28 @@ Final stills verdicts (all 7 shots):
   --ref main -f chunks=20` → run 46253701869, in_progress.
 - Watcher: `watch-render.sh` (detached, polls every 5 min → render-watch.log).
 - Per-chunk timings + QC to be added here when the run completes.
+
+### Run 1 (46253701869) — FAILED 19/20 chunks, cancelled 10:57 WIB
+- Cause: GH runners' apt now installs **Blender 5.0.1**, where the animation
+  API changed (layered Actions): `cam.animation_data.action.fcurves` raises
+  `AttributeError: 'Action' object has no attribute 'fcurves'`. The script
+  died at the first `cam_key` call (~3 s in), 0 frames rendered, so the
+  workflow's loud frame-count check failed the step. 18 chunks failed in
+  ~2 min; chunk 6 failed later; chunk 18 stuck 10+ min on `apt-get install`
+  (mirror stall) and never reached the render. Run cancelled (19 failed, 1
+  stuck) — no scope cut, same 20 chunks re-run after the fix.
+- Fix (commit eab8cf9): version-proof `action_fcurves(obj)` — `.fcurves`
+  direct on ≤4.3, else `layer → strip → channelbag(action_slot).fcurves`
+  (in 5.0 `channelbag` is a method needing the slot; probed directly).
+  Validated locally on BOTH binaries: Blender 5.0.1 (Aliyun tarball) renders
+  f100 clean, and Blender 4.0.2 still renders f100 in 14.5 s (no regression).
+- Speed note: local 5.0.1 is ~11x slower than 4.0.2 on this VM (163 s vs
+  14.5 s @540p) — but that is the VM's 1.5 shared CPUs, not the version:
+  the gorengan success run (08:01 WIB, same runner, Blender 5.0.1) rendered
+  32–43 s/frame @540p. Extrapolated 051 @1080p on GH ≈ 95 s/frame →
+  ~2.4 h/chunk, inside the 360-min timeout. `taa_render_samples` = 32 is
+  confirmed settable on 5.0.1 (default 64), so the slowness is not samples.
+
+### Run 2 (46254813862) — launched 10:57 WIB, in progress
+- Same 20 chunks, fixed script (commit eab8cf9). Per-chunk timings + QC to
+  be added here when it completes.
