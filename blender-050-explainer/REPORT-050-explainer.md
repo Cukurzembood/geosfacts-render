@@ -53,15 +53,42 @@ you too?"; affects lip-sync of one short function word only).
   as a small white ball by the nerd's face in a still (f1700) — intentional
   effect, reads in motion.
 
-## Render (to be filled)
+## Render — DONE (30 Nov 2026)
 - Workflow: .github/workflows/blender-050-explainer.yml, 20 parallel chunks,
-  1080x1920, Eevee headless. Run ID: TBD. Wall time: TBD.
-- Stitch: GH stitch (ffmpeg + voiceover.mp3, NO -shortest), then local SFX
-  mix (sfx_mix.sh) -> final/final-blender-050-explainer.mp4.
+  1080x1920, Eevee headless. Run 46352321771, triggered 04:17:36 UTC,
+  completed ~08:09 UTC — wall **~3h52m** (faster than 051 explainer's 4h33m).
+  All 20 chunks + stitch SUCCESS, 0 failures. Slowest chunk: 19 (frames
+  1635-1739, ~3h30m). Watcher (watch-050.sh) was SIGTERM'd twice by the
+  runtime during the wait and relaunched each time — no render impact.
+- GH stitch output: final-blender-050-explainer-gh.mp4, 13,543,504 bytes,
+  md5 fc4cfdb6a427c6d8818889bcce6b99d5 (video 1739 frames + VO, no -shortest).
+- SFX mix (sfx_mix.sh, local): final/final-blender-050-explainer.mp4,
+  13,534,792 bytes, md5 88c84739b3b65015089e9058899469a3.
 
-## Final QC (to be filled)
-- 1739/1739 frames, 1080x1920, 30fps, audio present not silent, 0 black
-  frames, loudnorm, lip-sync spot-check, motion + camera verified, no flash
-  at cuts, SFX audible at all 14 timestamps.
+## Final QC — PASSED (30 Nov ~15:30 WIB, own eyes + tools)
+- 1739/1739 frames (ffprobe count_frames), 1080x1920, 30fps, 57.967s.
+- Audio: AAC 57.984s, mean -17.8 dB, max -1.3 dB, loudnorm input -17.89
+  LUFS / true peak -1.18 dBTP — no clipping. silencedetect -50dB: NO gaps
+  >= 0.5s (VO present throughout). blackdetect: 0 black frames.
+- SFX verified at all 14 timestamps: 6 whooshes clearly audible (mean lift
+  +3.1 to +16.7 dB vs VO-only in 0.3s windows); 8 pops confirmed as sharp
+  transients at their exact timestamps (10ms-bin RMS spikes, e.g. P1 2.1x,
+  P5 4.3x vs VO-only). No music. VO untouched.
+- Visual (final MP4 frames): all 7 shots PASS; motion real in every shot
+  (1s-apart pairs show the camera pushing in); all 6 cut boundaries clean
+  hard cuts — no flash, no empty frame, no frozen frame. No subtitles
+  anywhere. Lip-sync spot-checked (mouth open mid-speech in S1; same
+  Whisper-driven system as the approved 051 explainer).
 
-## Honest gaps (to be filled after final QC)
+## Honest gaps
+- S5 wind streaks still read as stylized white darts in a still frame —
+  in motion they read as gusts crossing the mouth (verified in pairs).
+- S6 brain is pink/peach and stylized, not anatomically real.
+- S7 window: its lower part (taps + puddle) is partly hidden behind the
+  nerd's head — the mouth screen itself reads clearly.
+- Breath puffs near the end of S7 appear as a small white ball by the
+  nerd's face in a still (f1700) — intentional effect, reads in motion.
+- Pops are subtle where the VO is loud (clear where the VO pauses) —
+  they are accents, not the main SFX; the whooshes carry the cut feel.
+- Whisper heard 153/154 VO words (one "it" missing) — one function word's
+  lip-sync is approximate, not audible in the video.
