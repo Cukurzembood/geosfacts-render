@@ -1,0 +1,45 @@
+  1      1-   335    0.00s ch1-stage-waiting-room-hook
+  2    336-   738   11.17s ch1-illu-bare-room-shock-button
+  3    739-  1114   24.60s ch1-illu-vending-machine-lightbulb
+  4   1115-  1482   37.13s ch2-stage-dickens-giant-book
+  5   1483-  1844   49.40s ch2-illu-pascal-empty-room
+  6   1845-  2447   61.47s ch2-illu-eastwood-definition-glass
+  7   2448-  2601   81.57s ch3-stage-three-failures
+  8   2602-  3030   86.70s ch3-illu-surveys-2in3-91in100
+  9   3031-  3794  101.00s ch3-illu-mac-book-two-pillars
+ 10   3795-  4256  126.47s ch4-stage-two-tasks-focus-meaning
+ 11   4257-  4517  141.87s ch4-illu-not-tired-not-sad
+ 12   4518-  4851  150.57s ch4-illu-waiting-84-people
+ 13   4852-  5562  161.70s ch5-stage-clock-attention
+ 14   5563-  5767  185.40s ch5-illu-animals-too-cages
+ 15   5768-  6158  192.23s ch5-illu-mink-cages-29-13v16
+ 16   6159-  6531  205.27s ch6 stage: waiting room, bare vs enriched mink cages
+ 17   6532-  6832  217.70s ch6 illu A: 13 vs 16 mink, bare mink rush the glove !
+ 18   6833-  7260  227.73s ch6 illu B: mink lying still awake, crawling clock
+ 19   7261-  7631  242.00s ch7 stage: waiting room, dinner table with three bowls
+ 20   7632-  7991  254.37s ch7 illu A: 33 diaries + 44 people + more-food plate
+ 21   7992-  8416  266.37s ch7 illu B: fish farming vs dolphins, three labeled bowls
+ 22   8417-  8851  280.53s ch8 stage: waiting room, shock button callback
+ 23   8852-  9379  295.03s ch8 illu A: 55 students, wall of same neutral pictures
+ 24   9380-  9627  312.63s ch8 illu B: SAME vs NEW, cockroach + dirty dishes !
+ 25   9628- 10214  320.90s ch9 stage: waiting room, paper memory frames
+ 26  10215- 10622  340.47s ch9 illu A: bridge of 6 studies, grey to warm past
+ 27  10623- 10883  354.07s ch9 illu B: old songs, old summers, old friends rising
+ 28  10884- 11453  362.77s ch10 stage: waiting room, vending machine + glowing bulb
+ 29  11454- 11836  381.77s ch10 illu A: machine spits out the lightbulb, Mann Cadman 2014
+ 30  11837- 11919  394.53s ch10 illu B: 80 people split in two, 40 + 40
+ 31  11920- 12307  397.30s ch11 stage phone book hook
+ 32  12308- 12750  410.23s ch11 phone book 90 people 3 groups
+ 33  12751- 13071  425.00s ch11 daydreaming sets it loose
+ 34  13072- 13507  435.70s ch12 stage doors scale
+ 35  13508- 13993  450.23s ch12 28 questions sliding brains
+ 36  13994- 14342  466.43s ch12 danger monitor truck
+ 37  14343- 14682  478.07s ch13 stage two levers
+ 38  14683- 15010  489.40s ch13 hot stove hamster wheel
+ 39  15011- 15407  500.33s ch13 attention vs meaning levers
+ 40  15408- 15737  513.57s ch14 stage wander on purpose
+ 41  15738- 16078  524.57s ch14 vending machine idea
+ 42  16079- 16460  535.93s ch14 CTA most boring thing
+ 43  16461- 16591  548.67s ch15 stage nostalgia album
+ 44  16592- 16723  553.03s ch15 arrow watch nostalgia next
+ 45  16724- 16821  557.43s ch15 payoff follow

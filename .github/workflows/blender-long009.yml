@@ -1,0 +1,155 @@
+# Blender long-009 EXPLAINER (Why Do We Get Bored?) — headless Eevee, 1920x1080.
+# 16821 frames @30fps (560.69 s), ~130 parallel chunks of ~130 frames.
+# Pattern: prepare -> N x render-chunk -> stitch (ffmpeg + voiceover.mp3).
+# Repo is PUBLIC, so Actions minutes are free; the cost is wall time
+# (~50-120 s/frame at 1080p, ~130 frames/chunk => ~2-4.5h/chunk).
+# Chunk size is capped so the slowest chunk stays under the 6h job timeout:
+# 130 frames x 120 s/frame = 4.3h + Blender install + scene build.
+# Frames are JPEG q90 (not PNG): 16821 PNGs would be ~10 GB of artifacts;
+# JPEG is ~3-4 GB. Blender exits 0 even when the script raises — every
+# chunk FAILS LOUDLY if it renders 0 frames or fewer than expected.
+# Blender 5.0.1 note: common.py uses the version-proof action_fcurves()
+# helper (layered Actions: channelbag(slot)).
+# LONG-010 LESSON: 2 chunks hit the 6h timeout and were re-run as split
+# half-chunks (runs 47013337893 + 47013354675) — if a chunk times out,
+# re-dispatch it split in two via workflow_dispatch start/end inputs.
+
+name: Blender long-009 explainer (561s, 16:9)
+
+on:
+  workflow_dispatch:
+    inputs:
+      chunks:
+        description: 'Number of parallel render jobs (runners)'
+        required: true
+        default: '130'
+        type: string
+      start_frame:
+        description: 'First frame to render (test mode: narrow range)'
+        required: true
+        default: '1'
+        type: string
+      end_frame:
+        description: 'Last frame to render (test mode: narrow range)'
+        required: true
+        default: '16821'
+        type: string
+      test_only:
+        description: 'Test mode: render the range only, skip stitch'
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.chunks.outputs.matrix }}
+    steps:
+      - id: chunks
+        run: |
+          MATRIX=$(python3 -c "
+          import json, math
+          total = int('${{ inputs.end_frame }}')
+          first = int('${{ inputs.start_frame }}')
+          n = int('${{ inputs.chunks }}')
+          size = math.ceil((total - first + 1) / n)
+          chunks = []
+          for i in range(n):
+              s = first + i * size
+              e = min(first + (i + 1) * size - 1, total)
+              if s > total:
+                  break
+              chunks.append({'chunk': i, 'start': s, 'end': e})
+          print(json.dumps({'include': chunks}))
+          ")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+  render-chunk:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner specs
+        run: |
+          nproc; free -h; lsb_release -d
+
+      - name: Install Blender (apt) + headless GL deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender libegl1 libgl1 libgl1-mesa-dri xvfb
+          blender --version
+
+      - name: Render frames ${{ matrix.start }}-${{ matrix.end }} (headless, Eevee, 1920x1080)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -o pipefail
+          cd blender-long009
+          time xvfb-run -a blender -b --python scene_long009.py -- \
+            --start ${{ matrix.start }} --end ${{ matrix.end }} \
+            --total 16821 --timings timings.json --res 1920x1080 2>&1 | tee render-chunk-${{ matrix.chunk }}.log
+          # Blender exits 0 even when the script raises — verify frame count.
+          EXPECTED=$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))
+          COUNT=$(ls out/frame_*.jpg 2>/dev/null | wc -l)
+          echo "BLENDER_LONG009: chunk ${{ matrix.chunk }} rendered $COUNT / $EXPECTED frames"
+          test "$COUNT" -gt 0 || { echo "BLENDER_LONG009: CHUNK RENDERED 0 FRAMES"; exit 1; }
+          test "$COUNT" -eq "$EXPECTED" || { echo "BLENDER_LONG009: MISSING FRAMES"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-long009-chunk-${{ matrix.chunk }}
+          path: |
+            blender-long009/out/*.jpg
+            blender-long009/render-chunk-${{ matrix.chunk }}.log
+          retention-days: 1
+
+  stitch:
+    if: ${{ !inputs.test_only }}
+    needs: render-chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-long009-chunk-*
+          path: frames/
+          merge-multiple: true
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Verify 16821 frames + stitch to MP4 (with original VO)
+        run: |
+          ls frames/out/ | head -3
+          python3 - <<'EOF'
+          import os, sys
+          missing = [f for f in range(1, 16822)
+                     if not os.path.exists(f"frames/out/frame_{f:04d}.jpg")]
+          if missing:
+              print(f"BLENDER_LONG009: MISSING {len(missing)} frames, first: {missing[:10]}")
+              sys.exit(1)
+          print("BLENDER_LONG009: all 16821 frames present")
+          EOF
+          # NO -shortest: the VO (560.690 s) is ~equal to the video (560.7 s);
+          # -shortest cut the last frames in the story build. Without it
+          # ffmpeg pads the audio with silence to the full length.
+          ffmpeg -y -v error -framerate 30 -i frames/out/frame_%04d.jpg \
+            -i blender-long009/voiceover.mp3 \
+            -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -crf 18 \
+            -c:a aac -b:a 160k -movflags +faststart \
+            final-blender-long009-gh.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -show_entries format=duration,size -of default=noprint_wrappers=1 final-blender-long009-gh.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video-blender-long009
+          path: final-blender-long009-gh.mp4
+          retention-days: 7
