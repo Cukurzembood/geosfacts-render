@@ -530,11 +530,15 @@ def build(ctx):
                     (0.07, 0.03, 0.32), C10_YELLOW)
         ray.rotation_euler = (0, -a, 0)
     C.point_light("C10A_BulbLight", (938, 1.5, 1.2), 200, color=(1.0, 0.8, 0.25))
-    for j, cx in enumerate((942.6, 944.0)):
+    # QC-FIX long-009 S29 (2026-12-05): cards + labels were 1.4 apart while
+    # "STUDY 1" at size 0.42 is ~1.9 wide, so the labels overlapped into
+    # "STUDY S2TUDY I". Cards + labels now 3.5 apart (labels ~1.9 wide ->
+    # ~1.6 clear gap between label edges), each label centered on its card.
+    for j, cx in enumerate((941.5, 945.0)):
         C.rbox(f"C10A_Study{j}", (cx, -1.0, 1.2), (1.0, 0.06, 1.4), C10_PAPER, bevel=0.03)
     _popup(ctx, "C10A_Lbl2014", "2014", (938, -0.6, 4.2), 11454, 11836, C10_YELLOW, size=0.7)
-    _popup(ctx, "C10A_LblS1", "STUDY 1", (942.6, -1.0, 2.4), 11454, 11836, C10_PETROL, size=0.42)
-    _popup(ctx, "C10A_LblS2", "STUDY 2", (944.0, -1.0, 2.4), 11454, 11836, C10_PETROL, size=0.42)
+    _popup(ctx, "C10A_LblS1", "STUDY 1", (941.5, -1.0, 2.4), 11454, 11836, C10_PETROL, size=0.42)
+    _popup(ctx, "C10A_LblS2", "STUDY 2", (945.0, -1.0, 2.4), 11454, 11836, C10_PETROL, size=0.42)
     _cam(ctx, 11454, 11836, (940, 13.5, 3.6), (940, 11.0, 3.2), (939.5, 0, 2.3))
 
     # --- ch10 illu B (x=980): 80 PEOPLE SPLIT IN TWO ---

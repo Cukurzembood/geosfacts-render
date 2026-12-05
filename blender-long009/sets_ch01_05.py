@@ -476,30 +476,46 @@ def build(ctx):
                    0.1, 0.35, P5["paper_dark"])
 
     # --- illu B (x=480): the mink study — 29 mink, 13 enriched vs 16 bare ---
+    # QC-FIX long-009 S15 (2026-12-05): the dots + interior used to sit INSIDE
+    # the solid cage frames (y=-0.5, behind the camera-side face) so the
+    # render showed two empty boxes. Everything now sits PROUD of the
+    # camera-side face (+Y, the S15 camera looks from y=12..16 toward -Y):
+    # enriched face y=0.8 -> items at y=0.95; bare face y=0.3 -> dots at
+    # y=0.45. Count labels "13" / "16" float above each cage.
     _illus(480, "C05B", P5)
     # big enriched cage, screen-left: water pool + tunnel + chew sticks
-    # + 13 yellow mink-dots in two rows
+    # + 13 yellow mink-dots in two rows, all on the front face
     C.rbox("C05B_EnrichFrame", (476.5, -0.5, 1.5), (3.4, 2.6, 3.0), P5["petrol"])
     C.box("C05B_EnrichHole", (476.5, -0.5, 1.5), (1.5, 1.2, 1.35), P5["slate2"])
-    C.box("C05B_Water", (475.8, -0.5, 0.45), (0.7, 0.9, 0.12), P5["petrol2"])
-    _tun = C.torus("C05B_Tunnel", (477.6, -0.5, 1.0), P5["yellow"],
+    C.box("C05B_Water", (475.8, 0.95, 0.45), (0.7, 0.9, 0.12), P5["petrol2"])
+    _tun = C.torus("C05B_Tunnel", (477.6, 0.95, 1.0), P5["yellow"],
                    major=0.35, minor=0.08)
     _tun.rotation_euler = (math.radians(90), 0, 0)
-    C.cylinder("C05B_Chew1", (476.0, 0.3, 1.9), (0, 0, math.radians(40)),
+    C.cylinder("C05B_Chew1", (476.0, 0.95, 1.9), (0, 0, math.radians(40)),
                0.05, 0.7, P5["paper"])
-    C.cylinder("C05B_Chew2", (477.2, 0.3, 1.9), (0, 0, math.radians(-40)),
+    C.cylinder("C05B_Chew2", (477.2, 0.95, 1.9), (0, 0, math.radians(-40)),
                0.05, 0.7, P5["paper"])
     for n in range(13):
         j, i = divmod(n, 7)
-        C.sphere(f"C05B_EnrichMink{n}", (475.3 + i * 0.4, -0.5, 2.35 + j * 0.4),
+        C.sphere(f"C05B_EnrichMink{n}", (475.3 + i * 0.4, 0.95, 2.35 + j * 0.4),
                  (0.13, 0.13, 0.13), P5["yellow"], seg=10)
     # small bare cage, screen-right: nothing inside but 16 slate mink-dots
+    # on the front face (8 per row, kept inside the 2.0-wide face)
     C.rbox("C05B_BareFrame", (483.5, -0.5, 1.0), (2.0, 1.6, 2.0), P5["slate2"])
     C.box("C05B_BareHole", (483.5, -0.5, 1.0), (0.85, 0.7, 0.9), P5["slate"])
     for n in range(16):
         j, i = divmod(n, 8)
-        C.sphere(f"C05B_BareMink{n}", (482.9 + i * 0.28, -0.5, 1.5 + j * 0.35),
+        C.sphere(f"C05B_BareMink{n}", (482.75 + i * 0.22, 0.45, 1.35 + j * 0.35),
                  (0.11, 0.11, 0.11), P5["paper_dark"], seg=10)
+    # count labels above each cage (pop in/out with the shot)
+    _lbl13 = C.text_popup("C05B_Lbl13", "13", (476.5, 1.0, 3.7), P5["yellow"], size=0.7)
+    _face_cam(_lbl13, ctx.cam)
+    C.key(_lbl13, "scale", 1, (0.001, 0.001, 0.001))
+    ctx.pop(_lbl13, 5768, 6158)
+    _lbl16 = C.text_popup("C05B_Lbl16", "16", (483.5, 1.0, 2.7), P5["paper"], size=0.7)
+    _face_cam(_lbl16, ctx.cam)
+    C.key(_lbl16, "scale", 1, (0.001, 0.001, 0.001))
+    ctx.pop(_lbl16, 5768, 6158)
 
     nerd5 = C.make_nerd("C05A", (400, 0.3, 0))
     ctx.park(nerd5, 1, 400)
